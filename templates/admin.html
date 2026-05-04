@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Confirm deletion?</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this shortlink? This is irreversible.                
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" class="d-inline">
+                    {% if admin_pwd %}
+                    <input type="hidden" name="admin_pwd" value="{{ admin_pwd }}">
+                    {% endif %}
+                    <input type="hidden" name="action" value="delete">
+                    <button type="submit" class="btn btn-danger">Yes, I'm sure</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-4">Admin: <span class="text-primary">{{ link.short_id }}</span></h2>
+
+<h4 class="mb-3">Update Link</h4>
+<form method="POST" class="mb-5">
+    {% if admin_pwd %}
+    <input type="hidden" name="admin_pwd" value="{{ admin_pwd }}">
+    {% endif %}
+    <input type="hidden" name="action" value="update">
+
+    <div class="mb-3">
+        <label for="long_url" class="form-label">New Long URL</label>
+        <input type="url" class="form-control" id="long_url" name="long_url" value="{{ link.long_url }}" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Update URL</button>
+</form>
+
+<h4 class="mb-3">Link Actions</h4>
+<div class="d-flex flex-wrap gap-2">
+
+    <a href="/{{ link.short_id }}/clickanalytics" class="btn btn-secondary">View Analytics</a>
+
+    {% if session.user_id and session.user_id != link.owner_username %}
+    <form method="POST" class="d-inline">
+        {% if admin_pwd %}
+        <input type="hidden" name="admin_pwd" value="{{ admin_pwd }}">
+        {% endif %}
+        <input type="hidden" name="action" value="claim">
+        <button type="submit" class="btn btn-success">Claim Link (as {{ session.user_id }})</button>
+    </form>
+    {% elif not link.owner_username %}
+    <a href="/login" class="btn btn-warning">Log in to claim link</a>
+    {% endif %}
+
+    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#staticBackdrop">Delete Shortlink</button>
+
+</div>
+{% endblock %}

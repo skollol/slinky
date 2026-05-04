@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Links</h2>
+<ul class="list-group list-group-flush">
+    {% for link in links %}
+    <li class="list-group-item">
+        <h5><span class="badge text-bg-primary">{{ link.short_id }}</span></h5>
+        <p> {{ link.long_url }}</p>
+        <a class="btn btn-success" href="/{{ link.short_id }}/adminpage" role="button">Manage and edit</a>
+        <a class="btn btn-secondary" href="/{{ link.short_id }}/clickanalytics" role="button">Analytics</a>
+    </li>
+    {% else %}
+    <div class="alert alert-secondary" role="alert">
+        You don't have any links
+    </div>
+    {% endfor %}
+</ul>
+{% endblock %}
